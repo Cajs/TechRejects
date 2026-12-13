@@ -894,3 +894,11 @@ footer .footer-label {
   height: 100%;
   border: 0;
 }
+
+/* Watch & Listen: signal panel beside the Spotify player */
+.listen-grid{margin-top:clamp(60px,8vw,110px);display:grid;grid-template-columns:1.1fr .9fr;gap:clamp(42px,8vw,110px);align-items:center}
+.watch-section .listen-grid .signal,.listen-grid .spotify-player{margin-top:0;max-width:none}
+.listen-grid .signal-inner{padding:clamp(40px,5vw,72px)}
+.listen-grid .signal h2{font-size:clamp(2.4rem,3.8vw,4rem)}
+.listen-grid .spotify-player iframe{margin-bottom:0}
+@media(max-width:780px){.listen-grid{grid-template-columns:1fr}}

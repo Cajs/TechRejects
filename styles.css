@@ -626,61 +626,6 @@ footer p {
   right: 12px;
 }
 
-/* Watch & Listen: signal panel */
-.watch-section .signal {
-  margin-top: clamp(60px, 8vw, 110px);
-}
-.platforms {
-  position: relative;
-  z-index: 1;
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: clamp(32px, 5vw, 72px);
-  margin-top: clamp(36px, 5vw, 56px);
-}
-.platforms ul {
-  list-style: none;
-  margin: 0;
-  padding: 0;
-}
-.platforms li + li {
-  border-top: 1px solid rgba(13, 16, 37, 0.28);
-}
-.platforms a {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: 16px;
-  padding: 16px 0;
-  color: var(--ink);
-  font: 500 0.85rem var(--mono);
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-  text-decoration: none;
-  transition: transform 0.2s;
-}
-.platforms a[href]:hover {
-  transform: translateX(6px);
-}
-.platforms a span {
-  font-size: 1rem;
-}
-.platforms a[aria-disabled="true"] {
-  opacity: 0.55;
-  cursor: default;
-}
-.platforms .soon {
-  font: 500 0.6rem var(--mono);
-  letter-spacing: 0.1em;
-  border: 1px solid var(--ink);
-  padding: 3px 6px;
-}
-@media (max-width: 780px) {
-  .platforms {
-    grid-template-columns: 1fr;
-  }
-}
-
 /* Hosts */
 .hosts {
   background: var(--paper);
@@ -895,10 +840,14 @@ footer .footer-label {
   border: 0;
 }
 
-/* Watch & Listen: signal panel beside the Spotify player */
-.listen-grid{margin-top:clamp(60px,8vw,110px);display:grid;grid-template-columns:1.1fr .9fr;gap:clamp(42px,8vw,110px);align-items:center}
-.watch-section .listen-grid .signal,.listen-grid .spotify-player{margin-top:0;max-width:none}
-.listen-grid .signal-inner{padding:clamp(40px,5vw,72px)}
-.listen-grid .signal h2{font-size:clamp(2.4rem,3.8vw,4rem)}
+/* Watch & Listen: where to watch and listen, beside the Spotify player */
+.listen-grid{margin-top:clamp(60px,8vw,110px);display:grid;grid-template-columns:1fr 1fr;gap:clamp(42px,8vw,110px);align-items:center}
+.listen-copy h2{font-size:clamp(2.6rem,4.7vw,5.15rem);line-height:.94;letter-spacing:-.07em;margin:0 0 clamp(32px,4vw,48px)}
+.platform-links{list-style:none;margin:0 0 32px;padding:0;display:flex;flex-wrap:wrap;gap:12px 32px}
+.platform-links:last-child{margin-bottom:0}
+.platform-links a{display:inline-flex;gap:10px;align-items:center;color:var(--paper);font:500 .85rem var(--mono);letter-spacing:.06em;text-transform:uppercase;text-decoration:none;border-bottom:1px solid var(--line);padding-bottom:6px;transition:color .2s,border-color .2s}
+.platform-links a:hover{color:var(--lime);border-color:var(--lime)}
+.platform-links a span{font-size:1rem}
+.listen-grid .spotify-player{margin-top:0;max-width:none}
 .listen-grid .spotify-player iframe{margin-bottom:0}
 @media(max-width:780px){.listen-grid{grid-template-columns:1fr}}

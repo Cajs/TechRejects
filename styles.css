@@ -687,6 +687,7 @@ footer .footer-copyright {
 }
 .spotify-player iframe {
   display: block;
+  width: 100%;
   border: 0;
   border-radius: 12px;
   margin-bottom: 20px;
@@ -903,12 +904,30 @@ footer .footer-copyright {
     animation: host-photo-glitch 1.8s steps(1, end) infinite;
   }
   @keyframes host-photo-glitch {
-    0%, 100% { opacity: 0; }
-    3% { opacity: 0.85; clip-path: inset(18% 0 67%); transform: translateX(-6px); }
-    7% { clip-path: inset(48% 0 35%); transform: translateX(6px); }
-    11% { opacity: 0; }
-    15% { opacity: 0.85; clip-path: inset(70% 0 20%); transform: translateX(-4px); }
-    19% { opacity: 0; }
+    0%,
+    100% {
+      opacity: 0;
+    }
+    3% {
+      opacity: 0.85;
+      clip-path: inset(18% 0 67%);
+      transform: translateX(-6px);
+    }
+    7% {
+      clip-path: inset(48% 0 35%);
+      transform: translateX(6px);
+    }
+    11% {
+      opacity: 0;
+    }
+    15% {
+      opacity: 0.85;
+      clip-path: inset(70% 0 20%);
+      transform: translateX(-4px);
+    }
+    19% {
+      opacity: 0;
+    }
   }
 }
 

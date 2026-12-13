@@ -20,10 +20,12 @@ The podcast RSS feed is `https://www.techrejects.dev/feed.xml`. It is built from
    season: 1
    episode: 1
    ---
+
    Show notes, in Markdown. [Links](https://example.com) work.
    ```
 
    `title`, `date` and `audio` are required. Optional: `duration`, `season`, `episode`, `explicit` (overrides the show setting in `podcast.json` for this episode) and `id` (see below). Dates are in UTC.
+
 4. If you edit the episode file, run `just feed` to rebuild `feed.xml`. Nothing rebuilds it for you, so always run it before committing.
 
 ### 2. Publish
@@ -32,12 +34,12 @@ Commit the audio file, the episode file and `feed.xml`, and push to `main`. GitH
 
 ### Commands
 
-| Command | What it does |
-|---|---|
-| `just run` | Serves the site at `http://localhost:8000` (`just run 3000` for another port) |
-| `just episode` | Creates episode files for new audio in `audio/`, then rebuilds the feed |
-| `just episode audio/<file>` | Does the same for one file only |
-| `just feed` | Rebuilds `feed.xml` |
+| Command                     | What it does                                                                  |
+| --------------------------- | ----------------------------------------------------------------------------- |
+| `just run`                  | Serves the site at `http://localhost:8000` (`just run 3000` for another port) |
+| `just episode`              | Creates episode files for new audio in `audio/`, then rebuilds the feed       |
+| `just episode audio/<file>` | Does the same for one file only                                               |
+| `just feed`                 | Rebuilds `feed.xml`                                                           |
 
 ### Notes
 

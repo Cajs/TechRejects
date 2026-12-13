@@ -1,0 +1,20 @@
+{
+  "name": "tech-rejects",
+  "private": true,
+  "scripts": {
+    "format": "oxfmt .",
+    "format:check": "oxfmt --check .",
+    "lint:js": "oxlint --deny-warnings script.js scripts/",
+    "lint:html": "html-validate index.html",
+    "lint": "npm run lint:js && npm run lint:html",
+    "check": "npm run format:check && npm run lint"
+  },
+  "devDependencies": {
+    "html-validate": "^11.29.0",
+    "oxfmt": "^0.82.0",
+    "oxlint": "^1.97.0"
+  },
+  "engines": {
+    "node": "^22.22.0 || >=24.8.0"
+  }
+}

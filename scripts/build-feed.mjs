@@ -58,8 +58,15 @@ export async function buildFeed() {
   const now = new Date(process.env.FEED_NOW ?? Date.now());
   if (Number.isNaN(now.getTime())) throw new Error("FEED_NOW must be a valid date.");
   const episodes = [];
+  const guids = new Map();
+  const enclosures = new Map();
   for (const file of await episodeFiles(episodesDir)) {
     const episode = await readEpisode(path.join(episodesDir, file));
+
+    // Check scheduled episodes now so conflicts surface before release day.
+    checkUnique(guids, episode.guid, "GUID", file);
+    checkUnique(enclosures, episode.url, "enclosure URL", file);
+
     if (episode.published > now) {
       console.log(
         `Skipping ${file}: dated ${episode.published.toISOString()}, which is in the future.`,
@@ -69,7 +76,6 @@ export async function buildFeed() {
     episodes.push(episode);
   }
   episodes.sort((a, b) => b.published - a.published);
-  checkUniqueIds(episodes);
   return { feed: renderFeed(show, episodes), count: episodes.length };
 }
 
@@ -157,12 +163,11 @@ async function audioDetails(audioPath, name) {
   return { url: new URL(audioPath, show.siteUrl).href, size, type };
 }
 
-function checkUniqueIds(episodes) {
-  const seen = new Set();
-  for (const { guid } of episodes) {
-    if (seen.has(guid)) throw new Error(`Two episodes have the id "${guid}".`);
-    seen.add(guid);
+function checkUnique(seen, value, field, file) {
+  if (seen.has(value)) {
+    throw new Error(`${file} and ${seen.get(value)} share the same ${field}: ${value}`);
   }
+  seen.set(value, file);
 }
 
 function renderFeed(show, episodes) {

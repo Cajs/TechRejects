@@ -35,7 +35,7 @@ const AUDIO_TYPES = {
   wav: "audio/wav",
 };
 
-const repoRoot = new URL("..", import.meta.url).pathname;
+const repoRoot = path.resolve(import.meta.dirname, "..");
 const show = JSON.parse(await readFile(path.join(repoRoot, "podcast.json"), "utf8"));
 const episodesDir = process.env.EPISODES_DIR ?? path.join(repoRoot, "episodes");
 // Audio paths are relative to the folder above episodes/, which is the repository root.

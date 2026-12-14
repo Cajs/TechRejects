@@ -66,14 +66,9 @@ if (!show.ownerEmail) {
 }
 
 async function episodeFiles(dir) {
-  try {
-    return (await readdir(dir))
-      .filter((name) => name.endsWith(".md") && !name.startsWith("_"))
-      .sort();
-  } catch (error) {
-    if (error.code === "ENOENT") return [];
-    throw error;
-  }
+  return (await readdir(dir))
+    .filter((name) => name.endsWith(".md") && !name.startsWith("_"))
+    .sort();
 }
 
 async function readEpisode(file) {

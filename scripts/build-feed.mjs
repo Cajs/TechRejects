@@ -36,7 +36,7 @@ const AUDIO_TYPES = {
   wav: "audio/wav",
 };
 
-const repoRoot = new URL("..", import.meta.url).pathname;
+const repoRoot = path.resolve(import.meta.dirname, "..");
 const show = JSON.parse(await readFile(path.join(repoRoot, "podcast.json"), "utf8"));
 const episodesDir = process.env.EPISODES_DIR ?? path.join(repoRoot, "episodes");
 // Audio paths are relative to the folder above episodes/, which is the repository root.
@@ -74,14 +74,9 @@ export async function buildFeed() {
 }
 
 async function episodeFiles(dir) {
-  try {
-    return (await readdir(dir))
-      .filter((name) => name.endsWith(".md") && !name.startsWith("_"))
-      .sort();
-  } catch (error) {
-    if (error.code === "ENOENT") return [];
-    throw error;
-  }
+  return (await readdir(dir))
+    .filter((name) => name.endsWith(".md") && !name.startsWith("_"))
+    .sort();
 }
 
 async function readEpisode(file) {
@@ -92,9 +87,14 @@ async function readEpisode(file) {
     if (!details[field]) throw new Error(`${name}: "${field}" is missing.`);
   }
   const published = new Date(details.date);
-  if (Number.isNaN(published.getTime())) {
+  // Date can silently roll an impossible day into the next month.
+  if (
+    !/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d+)?Z$/.test(details.date) ||
+    Number.isNaN(published.getTime()) ||
+    published.toISOString().slice(0, 10) !== details.date.slice(0, 10)
+  ) {
     throw new Error(
-      `${name}: date "${details.date}" is not a valid date; use a form like 2026-12-18T09:00:00Z.`,
+      `${name}: date "${details.date}" is not a valid UTC date; use a form like 2026-12-18T09:00:00Z.`,
     );
   }
 

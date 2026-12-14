@@ -24,7 +24,7 @@ The podcast RSS feed is `https://www.techrejects.dev/feed.xml`. It is built from
    Show notes, in Markdown. [Links](https://example.com) work.
    ```
 
-   `title`, `date` and `audio` are required. Optional: `duration`, `season`, `episode`, `explicit` (overrides the show setting in `podcast.json` for this episode) and `id` (see below). Dates are in UTC.
+   `title`, `date` and `audio` are required. Optional: `duration`, `season`, `episode`, `explicit` (overrides the show setting in `podcast.json` for this episode) and `id` (see below). Use a UTC timestamp with seconds and a trailing `Z`, as shown above.
 
 4. Run `npm ci` once to install the development tools, then `npm run check` to validate the feed. Use `just feed` if you want a local preview.
 

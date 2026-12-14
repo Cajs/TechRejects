@@ -24,7 +24,7 @@ The podcast RSS feed is `https://www.techrejects.dev/feed.xml`. It is built from
    Show notes, in Markdown. [Links](https://example.com) work.
    ```
 
-   `title`, `date` and `audio` are required. Optional: `duration`, `season`, `episode`, `explicit` (overrides the show setting in `podcast.json` for this episode) and `id` (see below). Dates are in UTC.
+   `title`, `date` and `audio` are required. Optional: `duration`, `season`, `episode`, `explicit` (overrides the show setting in `podcast.json` for this episode) and `id` (see below). Use a UTC timestamp with seconds and a trailing `Z`, as shown above.
 
 4. If you edit the episode file, run `just feed` to rebuild `feed.xml`. Nothing rebuilds it for you, so always run it before committing.
 

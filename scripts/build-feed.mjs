@@ -47,7 +47,9 @@ const episodes = [];
 for (const file of await episodeFiles(episodesDir)) {
   const episode = await readEpisode(path.join(episodesDir, file));
   if (episode.published > now) {
-    console.log(`Skipping ${file}: dated ${episode.published.toISOString()}, which is in the future.`);
+    console.log(
+      `Skipping ${file}: dated ${episode.published.toISOString()}, which is in the future.`,
+    );
     continue;
   }
   episodes.push(episode);
@@ -58,12 +60,16 @@ checkUniqueIds(episodes);
 await writeFile(outputPath, renderFeed(show, episodes));
 console.log(`Wrote ${outputPath} with ${episodes.length} episode(s).`);
 if (!show.ownerEmail) {
-  console.warn("Warning: podcast.json has no ownerEmail; Apple and Spotify need it to verify the show.");
+  console.warn(
+    "Warning: podcast.json has no ownerEmail; Apple and Spotify need it to verify the show.",
+  );
 }
 
 async function episodeFiles(dir) {
   try {
-    return (await readdir(dir)).filter((name) => name.endsWith(".md") && !name.startsWith("_")).sort();
+    return (await readdir(dir))
+      .filter((name) => name.endsWith(".md") && !name.startsWith("_"))
+      .sort();
   } catch (error) {
     if (error.code === "ENOENT") return [];
     throw error;
@@ -79,7 +85,9 @@ async function readEpisode(file) {
   }
   const published = new Date(details.date);
   if (Number.isNaN(published.getTime())) {
-    throw new Error(`${name}: date "${details.date}" is not a valid date; use a form like 2026-12-18T09:00:00Z.`);
+    throw new Error(
+      `${name}: date "${details.date}" is not a valid date; use a form like 2026-12-18T09:00:00Z.`,
+    );
   }
 
   const audio = await audioDetails(details.audio, name);
@@ -113,21 +121,31 @@ function parseEpisodeFile(text, name) {
 }
 
 async function audioDetails(audioPath, name) {
-  if (/^[a-z]+:/i.test(audioPath) || path.isAbsolute(audioPath) || audioPath.split(/[\\/]/).includes("..")) {
-    throw new Error(`${name}: audio must be a path in this repository, such as audio/episode.mp3, not "${audioPath}".`);
+  if (
+    /^[a-z]+:/i.test(audioPath) ||
+    path.isAbsolute(audioPath) ||
+    audioPath.split(/[\\/]/).includes("..")
+  ) {
+    throw new Error(
+      `${name}: audio must be a path in this repository, such as audio/episode.mp3, not "${audioPath}".`,
+    );
   }
 
   let size;
   try {
     size = (await stat(path.join(siteRoot, audioPath))).size;
   } catch (error) {
-    if (error.code === "ENOENT") throw new Error(`${name}: the audio file ${audioPath} does not exist; is it committed?`);
+    if (error.code === "ENOENT")
+      throw new Error(`${name}: the audio file ${audioPath} does not exist; is it committed?`);
     throw error;
   }
 
   const extension = audioPath.split(".").pop().toLowerCase();
   const type = AUDIO_TYPES[extension];
-  if (!type) throw new Error(`${name}: "${extension}" is not a supported audio type (${Object.keys(AUDIO_TYPES).join(", ")}).`);
+  if (!type)
+    throw new Error(
+      `${name}: "${extension}" is not a supported audio type (${Object.keys(AUDIO_TYPES).join(", ")}).`,
+    );
   return { url: new URL(audioPath, show.siteUrl).href, size, type };
 }
 
@@ -184,7 +202,8 @@ function renderEpisode(show, episode) {
     episode.duration && `      <itunes:duration>${xml(episode.duration)}</itunes:duration>`,
     episode.season && `      <itunes:season>${xml(episode.season)}</itunes:season>`,
     episode.episode && `      <itunes:episode>${xml(episode.episode)}</itunes:episode>`,
-    episode.explicit !== undefined && `      <itunes:explicit>${episode.explicit ? "true" : "false"}</itunes:explicit>`,
+    episode.explicit !== undefined &&
+      `      <itunes:explicit>${episode.explicit ? "true" : "false"}</itunes:explicit>`,
   ].filter(Boolean);
 
   return `    <item>
@@ -213,13 +232,20 @@ function notesToHtml(notes) {
 
 function linkify(escaped) {
   const tokens = [];
-  const withMarkdownLinks = escaped.replace(/\[([^\]]+)\]\((https?:\/\/[^\s)]+)\)/g, (_, text, url) => {
-    tokens.push(`<a href="${url}">${text}</a>`);
-    return `\u0000${tokens.length - 1}\u0000`;
-  });
-  return withMarkdownLinks
-    .replace(/https?:\/\/[^\s<]*[^\s<.,;:!?)]/g, (url) => `<a href="${url}">${url}</a>`)
-    .replace(/\u0000(\d+)\u0000/g, (_, index) => tokens[index]);
+  const withMarkdownLinks = escaped.replace(
+    /\[([^\]]+)\]\((https?:\/\/[^\s)]+)\)/g,
+    (_, text, url) => {
+      tokens.push(`<a href="${url}">${text}</a>`);
+      return `\u0000${tokens.length - 1}\u0000`;
+    },
+  );
+  return (
+    withMarkdownLinks
+      .replace(/https?:\/\/[^\s<]*[^\s<.,;:!?)]/g, (url) => `<a href="${url}">${url}</a>`)
+      // NUL characters delimit placeholders created above, not user-provided text.
+      // oxlint-disable-next-line no-control-regex
+      .replace(/\u0000(\d+)\u0000/g, (_, index) => tokens[index])
+  );
 }
 
 function xml(value) {

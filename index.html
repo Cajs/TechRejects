@@ -48,15 +48,29 @@
     <!-- Privacy-friendly analytics by Plausible -->
     <script async src="https://plausible.io/js/pa-73vJmZFISmE0WSgX4nJDJ.js"></script>
     <script>
-      window.plausible=window.plausible||function(){(plausible.q=plausible.q||[]).push(arguments)},plausible.init=plausible.init||function(i){plausible.o=i||{}};
-      plausible.init()
+      ((window.plausible =
+        window.plausible ||
+        function () {
+          (plausible.q = plausible.q || []).push(arguments);
+        }),
+        (plausible.init =
+          plausible.init ||
+          function (i) {
+            plausible.o = i || {};
+          }));
+      plausible.init();
     </script>
   </head>
   <body>
     <div class="noise" aria-hidden="true"></div>
     <header class="site-header">
-      <a class="brand" href="#top" aria-label="Tech Rejects home">TECH <span>REJECTS</span></a>
-      <button class="menu-toggle" aria-expanded="false" aria-controls="site-nav">Menu</button>
+      <a class="brand" href="#top" aria-label="Tech Rejects home"
+        ><span class="brand-tech">TECH</span>
+        <span class="brand-rejects" data-text="REJECTS">REJECTS</span></a
+      >
+      <button type="button" class="menu-toggle" aria-expanded="false" aria-controls="site-nav">
+        Menu
+      </button>
       <nav id="site-nav" aria-label="Main navigation">
         <a href="#about">Manifesto</a>
         <a href="#watch">Watch</a>
@@ -198,7 +212,10 @@
             <p class="eyebrow"><span></span> Listen</p>
             <ul class="platform-links">
               <li>
-                <a href="https://open.spotify.com/show/05TgbXZSfcNWlT0uPHgeir" target="_blank" rel="noreferrer"
+                <a
+                  href="https://open.spotify.com/show/05TgbXZSfcNWlT0uPHgeir"
+                  target="_blank"
+                  rel="noreferrer"
                   >Spotify <span aria-hidden="true">↗</span></a
                 >
               </li>
@@ -210,11 +227,25 @@
                   >Pocket Casts <span aria-hidden="true">↗</span></a
                 >
               </li>
+              <li>
+                <a
+                  href="https://podcasts.apple.com/us/podcast/tech-rejects/id6846877867"
+                  target="_blank"
+                  rel="noreferrer"
+                  >Apple Podcasts <span aria-hidden="true">↗</span></a
+                >
+              </li>
             </ul>
           </div>
           <div class="spotify-player reveal">
             <!-- The show embed lists episodes newest first, so it plays the latest episode without updating the page. -->
-            <iframe title="Listen to the latest Tech Rejects episode on Spotify" src="https://open.spotify.com/embed/show/05TgbXZSfcNWlT0uPHgeir?utm_source=generator&amp;theme=0" width="100%" height="285" frameborder="0" allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture" loading="lazy"></iframe>
+            <iframe
+              title="Listen to the latest Tech Rejects episode on Spotify"
+              src="https://open.spotify.com/embed/show/05TgbXZSfcNWlT0uPHgeir?utm_source=generator&amp;theme=0"
+              height="285"
+              allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture"
+              loading="lazy"
+            ></iframe>
           </div>
         </div>
       </section>
@@ -232,22 +263,26 @@
         </div>
         <div class="hosts-grid">
           <article class="host-card reveal">
-            <img
-              class="host-photo"
-              src="assets/nigel-profile.jpg"
-              alt=""
-              width="120"
-              height="120"
-              loading="lazy"
-            />
+            <div class="host-photo-frame">
+              <img
+                class="host-photo"
+                src="assets/nigel-profile.jpg"
+                alt=""
+                width="120"
+                height="120"
+                loading="lazy"
+              />
+              <img class="host-photo-glitch" src="assets/nigel-profile.jpg" alt="" loading="lazy" />
+            </div>
             <p class="host-role">Engineering Manager · Drivvn</p>
             <h3>Nigel Greenway</h3>
             <p>
-              Software engineer of ~17 years of experience. Originally fullstack at the start and
-              moved to API engineering in recent years, and moved to engineering manager. Passionate
-              about all things API's, standards, process and developer experience to ensure the
-              software development cycle is enjoyable to give users the best experience in the tools
-              people build. Always pushing myself with new languages, flows and paradigms.
+              Nigel is the co-host of Tech Rejects, and a software engineer of ~17 years of
+              experience. Originally fullstack at the start and moved to API engineering in recent
+              years, and moved to engineering manager. Passionate about all things API's, standards,
+              process and developer experience to ensure the software development cycle is enjoyable
+              to give users the best experience in the tools people build. Always pushing myself
+              with new languages, flows and paradigms.
             </p>
             <ul class="host-links" aria-label="Nigel Greenway elsewhere">
               <li>
@@ -284,21 +319,25 @@
             </ul>
           </article>
           <article class="host-card reveal">
-            <img
-              class="host-photo"
-              src="assets/luke-profile.jpg"
-              alt=""
-              width="120"
-              height="120"
-              loading="lazy"
-            />
+            <div class="host-photo-frame">
+              <img
+                class="host-photo"
+                src="assets/luke-profile.jpg"
+                alt=""
+                width="120"
+                height="120"
+                loading="lazy"
+              />
+              <img class="host-photo-glitch" src="assets/luke-profile.jpg" alt="" loading="lazy" />
+            </div>
             <p class="host-role">Senior Software Engineer · Zable</p>
             <h3>Luke Taylor</h3>
             <p>
-              Software Engineer and Tech Lead with ~15 years of experience. Full-stack developer
-              leaning heavily into frontend and mobile, both native and cross-platform. Passionate
-              about DevEx and shipping products that users love. I love building things and am
-              always happy to jump into whatever language or framework the job calls for.
+              Luke is the co-host of Tech Rejects, a Senior Software Engineer, and Tech Lead with
+              ~15 years of experience. He is a Full-stack developer leaning heavily into frontend
+              and mobile, both native and cross-platform. Doggedly passionate about DevEx and
+              shipping products that users love. Constantly building things and always happy to jump
+              into whatever language or framework the job calls for.
             </p>
             <ul class="host-links" aria-label="Luke Taylor elsewhere">
               <li>
@@ -344,8 +383,12 @@
     </main>
 
     <footer>
-      <a class="footer-brand" href="#top">TECH <span>REJECTS</span></a>
-      <p>© <span id="year"></span> Tech Rejects</p>
+      <a class="footer-brand" href="#top" aria-label="Tech Rejects home"
+        ><span class="brand-tech">TECH</span>
+        <span class="brand-rejects" data-text="REJECTS">REJECTS</span></a
+      >
+      <!-- blank column spacer -->
+      <div class="footer-column-spacer"></div>
       <div class="footer-group" role="group" aria-label="Media">
         <p class="footer-label">Media</p>
         <a
@@ -359,6 +402,12 @@
           target="_blank"
           rel="noreferrer"
           >Pocket Casts ↗</a
+        >
+        <a
+          href="https://podcasts.apple.com/us/podcast/tech-rejects/id6846877867"
+          target="_blank"
+          rel="noreferrer"
+          >Apple Podcasts ↗</a
         >
         <a href="feed.xml">Podcast RSS</a>
         <a
@@ -374,6 +423,7 @@
           >Mastodon ↗</a
         >
       </div>
+      <p class="footer-copyright">© <span id="year"></span> Tech Rejects</p>
     </footer>
     <script src="script.js"></script>
   </body>

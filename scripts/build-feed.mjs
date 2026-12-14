@@ -22,6 +22,7 @@
 //
 // Usage: node scripts/build-feed.mjs [output path]
 // Env:   EPISODES_DIR  read episodes from another folder (for testing)
+//        FEED_NOW      override the current UTC time (for testing)
 
 import { readdir, readFile, stat, writeFile } from "node:fs/promises";
 import path from "node:path";
@@ -40,29 +41,36 @@ const show = JSON.parse(await readFile(path.join(repoRoot, "podcast.json"), "utf
 const episodesDir = process.env.EPISODES_DIR ?? path.join(repoRoot, "episodes");
 // Audio paths are relative to the folder above episodes/, which is the repository root.
 const siteRoot = path.dirname(path.resolve(episodesDir));
-const outputPath = process.argv[2] ?? "feed.xml";
 
-const now = new Date();
-const episodes = [];
-for (const file of await episodeFiles(episodesDir)) {
-  const episode = await readEpisode(path.join(episodesDir, file));
-  if (episode.published > now) {
-    console.log(
-      `Skipping ${file}: dated ${episode.published.toISOString()}, which is in the future.`,
+if (import.meta.main) {
+  const outputPath = process.argv[2] ?? "feed.xml";
+  const { feed, count } = await buildFeed();
+  await writeFile(outputPath, feed);
+  console.log(`Wrote ${outputPath} with ${count} episode(s).`);
+  if (!show.ownerEmail) {
+    console.warn(
+      "Warning: podcast.json has no ownerEmail; Apple and Spotify need it to verify the show.",
     );
-    continue;
   }
-  episodes.push(episode);
 }
-episodes.sort((a, b) => b.published - a.published);
-checkUniqueIds(episodes);
 
-await writeFile(outputPath, renderFeed(show, episodes));
-console.log(`Wrote ${outputPath} with ${episodes.length} episode(s).`);
-if (!show.ownerEmail) {
-  console.warn(
-    "Warning: podcast.json has no ownerEmail; Apple and Spotify need it to verify the show.",
-  );
+export async function buildFeed() {
+  const now = new Date(process.env.FEED_NOW ?? Date.now());
+  if (Number.isNaN(now.getTime())) throw new Error("FEED_NOW must be a valid date.");
+  const episodes = [];
+  for (const file of await episodeFiles(episodesDir)) {
+    const episode = await readEpisode(path.join(episodesDir, file));
+    if (episode.published > now) {
+      console.log(
+        `Skipping ${file}: dated ${episode.published.toISOString()}, which is in the future.`,
+      );
+      continue;
+    }
+    episodes.push(episode);
+  }
+  episodes.sort((a, b) => b.published - a.published);
+  checkUniqueIds(episodes);
+  return { feed: renderFeed(show, episodes), count: episodes.length };
 }
 
 async function episodeFiles(dir) {

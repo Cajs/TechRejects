@@ -16,7 +16,9 @@ Open [localhost:8000](http://localhost:8000/).
 
 ## Development checks
 
-With Node.js 22.22.x or 24.8.0 and later, install the development tools with `npm ci`, then run `npm run check` to check formatting, JavaScript and HTML. Use `npm run format` to apply formatting, or run `npm run lint:js` and `npm run lint:html` individually.
+With Node.js 22.22.x or 24.8.0 and later, install the development tools with `npm ci`, then run `npm run check` to check formatting, JavaScript, HTML and the podcast feed. Use `npm run format` to apply formatting.
+
+Run `npm test` to test episode release times or `npm run check:feed` to validate the current feed. You can also run `npm run lint:js` and `npm run lint:html` individually.
 
 ## Deploy to GitHub Pages
 

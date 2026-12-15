@@ -7,9 +7,12 @@
     "lint:js": "oxlint --deny-warnings script.js scripts/",
     "lint:html": "html-validate index.html",
     "lint": "npm run lint:js && npm run lint:html",
-    "check": "npm run format:check && npm run lint"
+    "test": "node --test",
+    "check:feed": "node scripts/check-feed.mjs",
+    "check": "npm run format:check && npm run lint && npm test && npm run check:feed"
   },
   "devDependencies": {
+    "@rgrove/parse-xml": "^5.2.0",
     "html-validate": "^11.29.0",
     "oxfmt": "^0.82.0",
     "oxlint": "^1.97.0"

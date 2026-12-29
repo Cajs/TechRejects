@@ -7,6 +7,7 @@
 //   title: Hype, hardware and other rejects
 //   date: 2026-12-18T09:00:00Z
 //   audio: audio/2026-12-18-hype-and-hardware.mp3
+//   youtube: https://www.youtube.com/watch?v=example (optional)
 //   duration: 52:14        (optional)
 //   season: 1              (optional)
 //   episode: 3             (optional)
@@ -20,14 +21,47 @@
 // root; the feed links to it on the website. Episodes dated in the future are left out
 // until a build runs after that time.
 //
-// Usage: node scripts/build-feed.mjs [output path]
+// Usage: npm run build:feed -- [output path]
 // Env:   EPISODES_DIR  read episodes from another folder (for testing)
 //        FEED_NOW      override the current UTC time (for testing)
 
 import { readdir, readFile, stat, writeFile } from "node:fs/promises";
 import path from "node:path";
 
-const AUDIO_TYPES = {
+interface PodcastShow {
+  author: string;
+  categories: Array<{ name: string; sub?: string }>;
+  copyright: string;
+  description: string;
+  explicit: boolean;
+  feedUrl: string;
+  image: string;
+  language: string;
+  ownerEmail?: string;
+  ownerName: string;
+  siteUrl: string;
+  title: string;
+  type: string;
+}
+
+interface Episode {
+  youtube?: string;
+  duration?: string;
+  episode?: string;
+  explicit?: boolean;
+  guid: string;
+  notes: string;
+  published: Date;
+  season?: string;
+  size: number;
+  title: string;
+  type: string;
+  url: string;
+}
+
+type EpisodeDetails = Record<string, string>;
+
+const AUDIO_TYPES: Record<string, string> = {
   mp3: "audio/mpeg",
   m4a: "audio/x-m4a",
   aac: "audio/aac",
@@ -37,7 +71,7 @@ const AUDIO_TYPES = {
 };
 
 const repoRoot = path.resolve(import.meta.dirname, "..");
-const show = JSON.parse(await readFile(path.join(repoRoot, "podcast.json"), "utf8"));
+const show = JSON.parse(await readFile(path.join(repoRoot, "podcast.json"), "utf8")) as PodcastShow;
 const episodesDir = process.env.EPISODES_DIR ?? path.join(repoRoot, "episodes");
 // Audio paths are relative to the folder above episodes/, which is the repository root.
 const siteRoot = path.dirname(path.resolve(episodesDir));
@@ -54,12 +88,12 @@ if (import.meta.main) {
   }
 }
 
-export async function buildFeed() {
+export async function buildFeed(): Promise<{ feed: string; count: number }> {
   const now = new Date(process.env.FEED_NOW ?? Date.now());
   if (Number.isNaN(now.getTime())) throw new Error("FEED_NOW must be a valid date.");
-  const episodes = [];
-  const guids = new Map();
-  const enclosures = new Map();
+  const episodes: Episode[] = [];
+  const guids = new Map<string, string>();
+  const enclosures = new Map<string, string>();
   for (const file of await episodeFiles(episodesDir)) {
     const episode = await readEpisode(path.join(episodesDir, file));
 
@@ -75,17 +109,17 @@ export async function buildFeed() {
     }
     episodes.push(episode);
   }
-  episodes.sort((a, b) => b.published - a.published);
+  episodes.sort((a, b) => b.published.getTime() - a.published.getTime());
   return { feed: renderFeed(show, episodes), count: episodes.length };
 }
 
-async function episodeFiles(dir) {
+async function episodeFiles(dir: string): Promise<string[]> {
   return (await readdir(dir))
     .filter((name) => name.endsWith(".md") && !name.startsWith("_"))
     .sort();
 }
 
-async function readEpisode(file) {
+async function readEpisode(file: string): Promise<Episode> {
   const name = path.basename(file);
   const { details, notes } = parseEpisodeFile(await readFile(file, "utf8"), name);
 
@@ -105,7 +139,21 @@ async function readEpisode(file) {
   }
 
   const audio = await audioDetails(details.audio, name);
+  if (details.youtube) {
+    try {
+      const url = new URL(details.youtube);
+      if (
+        url.protocol !== "https:" ||
+        !["youtube.com", "www.youtube.com", "youtu.be"].includes(url.hostname)
+      ) {
+        throw new Error("Invalid YouTube URL");
+      }
+    } catch {
+      throw new Error(`${name}: youtube must be a valid HTTPS YouTube URL.`);
+    }
+  }
   return {
+    youtube: details.youtube || undefined,
     guid: `techrejects-${details.id ?? name.replace(/\.md$/, "")}`,
     title: details.title,
     notes,
@@ -120,11 +168,11 @@ async function readEpisode(file) {
   };
 }
 
-function parseEpisodeFile(text, name) {
+function parseEpisodeFile(text: string, name: string): { details: EpisodeDetails; notes: string } {
   const match = text.replace(/\r\n/g, "\n").match(/^---\n([\s\S]*?)\n---\n?([\s\S]*)$/);
   if (!match) throw new Error(`${name}: must start with a block of details between "---" lines.`);
 
-  const details = {};
+  const details: EpisodeDetails = {};
   for (const line of match[1].split("\n")) {
     if (!line.trim() || line.trim().startsWith("#")) continue;
     const field = line.match(/^([A-Za-z]+):\s*(.*?)\s*$/);
@@ -134,7 +182,10 @@ function parseEpisodeFile(text, name) {
   return { details, notes: match[2].trim() };
 }
 
-async function audioDetails(audioPath, name) {
+async function audioDetails(
+  audioPath: string,
+  name: string,
+): Promise<{ url: string; size: number; type: string }> {
   if (
     /^[a-z]+:/i.test(audioPath) ||
     path.isAbsolute(audioPath) ||
@@ -145,16 +196,16 @@ async function audioDetails(audioPath, name) {
     );
   }
 
-  let size;
+  let size: number;
   try {
     size = (await stat(path.join(siteRoot, audioPath))).size;
-  } catch (error) {
-    if (error.code === "ENOENT")
+  } catch (error: unknown) {
+    if ((error as NodeJS.ErrnoException).code === "ENOENT")
       throw new Error(`${name}: the audio file ${audioPath} does not exist; is it committed?`);
     throw error;
   }
 
-  const extension = audioPath.split(".").pop().toLowerCase();
+  const extension = audioPath.split(".").pop()?.toLowerCase() ?? "";
   const type = AUDIO_TYPES[extension];
   if (!type)
     throw new Error(
@@ -163,14 +214,14 @@ async function audioDetails(audioPath, name) {
   return { url: new URL(audioPath, show.siteUrl).href, size, type };
 }
 
-function checkUnique(seen, value, field, file) {
+function checkUnique(seen: Map<string, string>, value: string, field: string, file: string): void {
   if (seen.has(value)) {
     throw new Error(`${file} and ${seen.get(value)} share the same ${field}: ${value}`);
   }
   seen.set(value, file);
 }
 
-function renderFeed(show, episodes) {
+function renderFeed(show: PodcastShow, episodes: Episode[]): string {
   const categories = show.categories
     .map(({ name, sub }) =>
       sub
@@ -210,8 +261,10 @@ ${episodes.map((episode) => renderEpisode(show, episode)).join("")}  </channel>
 `;
 }
 
-function renderEpisode(show, episode) {
+function renderEpisode(show: PodcastShow, episode: Episode): string {
   const optional = [
+    episode.youtube &&
+      `      <atom:link rel="alternate" type="text/html" href="${xml(episode.youtube)}" />`,
     episode.duration && `      <itunes:duration>${xml(episode.duration)}</itunes:duration>`,
     episode.season && `      <itunes:season>${xml(episode.season)}</itunes:season>`,
     episode.episode && `      <itunes:episode>${xml(episode.episode)}</itunes:episode>`,
@@ -235,7 +288,7 @@ ${optional.map((line) => `${line}\n`).join("")}    </item>
 
 // Podcast apps get simple HTML from the Markdown show notes:
 // paragraphs, line breaks, [text](url) links and bare URLs.
-function notesToHtml(notes) {
+function notesToHtml(notes: string): string {
   return notes
     .split(/\n{2,}/)
     .filter((paragraph) => paragraph.trim())
@@ -243,25 +296,25 @@ function notesToHtml(notes) {
     .join("\n");
 }
 
-function linkify(escaped) {
-  const tokens = [];
+function linkify(escaped: string): string {
+  const tokens: string[] = [];
   const withMarkdownLinks = escaped.replace(
     /\[([^\]]+)\]\((https?:\/\/[^\s)]+)\)/g,
-    (_, text, url) => {
+    (_match, text: string, url: string) => {
       tokens.push(`<a href="${url}">${text}</a>`);
       return `\u0000${tokens.length - 1}\u0000`;
     },
   );
   return (
     withMarkdownLinks
-      .replace(/https?:\/\/[^\s<]*[^\s<.,;:!?)]/g, (url) => `<a href="${url}">${url}</a>`)
+      .replace(/https?:\/\/[^\s<]*[^\s<.,;:!?)]/g, (url: string) => `<a href="${url}">${url}</a>`)
       // NUL characters delimit placeholders created above, not user-provided text.
       // oxlint-disable-next-line no-control-regex
-      .replace(/\u0000(\d+)\u0000/g, (_, index) => tokens[index])
+      .replace(/\u0000(\d+)\u0000/g, (_match, index: string) => tokens[Number(index)])
   );
 }
 
-function xml(value) {
+function xml(value: unknown): string {
   return String(value)
     .replace(/&/g, "&amp;")
     .replace(/</g, "&lt;")
@@ -270,6 +323,6 @@ function xml(value) {
     .replace(/'/g, "&apos;");
 }
 
-function cdata(value) {
+function cdata(value: string): string {
   return `<![CDATA[${value.replace(/]]>/g, "]]]]><![CDATA[>")}]]>`;
 }

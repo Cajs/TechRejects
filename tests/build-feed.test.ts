@@ -4,13 +4,47 @@ import { mkdir, mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import test from "node:test";
-import { parseXml } from "@rgrove/parse-xml";
+import { parseXml, XmlElement } from "@rgrove/parse-xml";
 
-for (const [when, now, expected] of [
+const publishScenarios: Array<[string, string, string[]]> = [
   ["one second before release", "2026-12-18T17:59:59Z", ["Pilot"]],
   ["at release", "2026-12-18T18:00:00Z", ["Follow-up", "Pilot"]],
   ["the next day", "2026-12-19T09:00:00Z", ["Follow-up", "Pilot"]],
-]) {
+];
+
+test("includes optional YouTube links and rejects invalid ones", async (t) => {
+  const root = await mkdtemp(path.join(tmpdir(), "podcast-"));
+  t.after(() => rm(root, { recursive: true, force: true }));
+  const episodes = path.join(root, "episodes");
+  await mkdir(episodes);
+  await writeFile(path.join(root, "episode.mp3"), "audio");
+  const episode = path.join(episodes, "episode.md");
+  const input = (youtube: string) =>
+    `---\ntitle: Test\ndate: 2026-01-01T00:00:00Z\naudio: episode.mp3\nyoutube: ${youtube}\n---\nNotes\n`;
+  const run = () =>
+    spawnSync(
+      process.execPath,
+      [path.resolve(import.meta.dirname, "../.build/scripts/build-feed.js")],
+      {
+        cwd: root,
+        env: { ...process.env, EPISODES_DIR: episodes, FEED_NOW: "2026-12-19T00:00:00Z" },
+        encoding: "utf8",
+      },
+    );
+  await writeFile(episode, input("https://www.youtube.com/watch?v=abc&feature=share"));
+  assert.equal(run().status, 0);
+  assert.match(
+    await readFile(path.join(root, "feed.xml"), "utf8"),
+    /href="https:\/\/www\.youtube\.com\/watch\?v=abc&amp;feature=share"/,
+  );
+  await writeFile(episode, input("javascript:alert(1)"));
+  assert.equal(run().status, 1);
+  await writeFile(episode, input(""));
+  assert.equal(run().status, 0);
+  assert.doesNotMatch(await readFile(path.join(root, "feed.xml"), "utf8"), /rel="alternate"/);
+});
+
+for (const [when, now, expected] of publishScenarios) {
   test(`published episodes ${when}`, async (t) => {
     const root = await mkdtemp(path.join(tmpdir(), "podcast-"));
     t.after(() => rm(root, { recursive: true, force: true }));
@@ -28,17 +62,32 @@ for (const [when, now, expected] of [
       );
     }
 
-    execFileSync(process.execPath, [path.join(import.meta.dirname, "build-feed.mjs")], {
-      cwd: root,
-      env: { ...process.env, EPISODES_DIR: episodes, FEED_NOW: now },
-      stdio: "pipe",
-    });
+    execFileSync(
+      process.execPath,
+      [path.resolve(import.meta.dirname, "../.build/scripts/build-feed.js")],
+      {
+        cwd: root,
+        env: { ...process.env, EPISODES_DIR: episodes, FEED_NOW: now },
+        stdio: "pipe",
+      },
+    );
 
     const feed = parseXml(await readFile(path.join(root, "feed.xml"), "utf8"));
-    const channel = feed.root.children.find((node) => node.name === "channel");
+    if (!(feed.root instanceof XmlElement)) throw new Error("Expected an XML root element.");
+    const channel = feed.root.children.find(
+      (node): node is XmlElement => node instanceof XmlElement && node.name === "channel",
+    );
+    if (!channel) throw new Error("Expected a channel element.");
     const titles = channel.children
+      .filter((node): node is XmlElement => node instanceof XmlElement)
       .filter((node) => node.name === "item")
-      .map((item) => item.children.find((node) => node.name === "title").text);
+      .map((item) => {
+        const title = item.children.find(
+          (node): node is XmlElement => node instanceof XmlElement && node.name === "title",
+        );
+        if (!title) throw new Error("Expected an item title.");
+        return title.text;
+      });
     assert.deepEqual(titles, expected);
   });
 }
@@ -70,7 +119,7 @@ for (const [scenario, id, audio, now, expected] of [
 
     const { status, stderr } = spawnSync(
       process.execPath,
-      [path.join(import.meta.dirname, "build-feed.mjs")],
+      [path.resolve(import.meta.dirname, "../.build/scripts/build-feed.js")],
       {
         cwd: root,
         env: { ...process.env, EPISODES_DIR: episodes, FEED_NOW: now },
